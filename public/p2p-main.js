@@ -125,6 +125,23 @@ function initSocket() {
         document.getElementById('p2p-question-display').innerText = data.question;
         appendMessage('System', `추천 질문: ${data.question}`);
     });
+
+    // 상대방 퇴장 알림 수신
+    socket.on('user-left', (data) => {
+        appendMessage('System', data.message);
+        // 비디오 스트림 정지
+        if (document.getElementById('remote-video').srcObject) {
+            document.getElementById('remote-video').srcObject = null;
+        }
+        document.getElementById('remote-placeholder').style.display = 'flex';
+        document.getElementById('remote-placeholder').innerText = '상대방이 나갔습니다.';
+        
+        // 3초 후 창을 닫거나 메인으로 이동 안내
+        setTimeout(() => {
+            alert('상대방과의 연결이 끊어졌습니다. 대기실로 이동합니다.');
+            window.location.href = '/';
+        }, 3000);
+    });
 }
 
 // 랜덤 질문 가져오기 및 동기화

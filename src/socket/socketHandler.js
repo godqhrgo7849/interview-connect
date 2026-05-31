@@ -106,6 +106,20 @@ const socketHandler = (io) => {
       });
     });
 
+    // 7. 연결 종료 처리 강화
+    socket.on('disconnecting', () => {
+      // 사용자가 속한 방들을 찾아서 상대방에게 알림
+      const rooms = Array.from(socket.rooms);
+      rooms.forEach(roomId => {
+        if (roomId.startsWith('room_')) {
+          socket.to(roomId).emit('user-left', { 
+            message: '상대방이 퇴장했습니다. 대화가 종료됩니다.',
+            socketId: socket.id 
+          });
+        }
+      });
+    });
+
     // 연결 종료
     socket.on('disconnect', () => {
       console.log('🔌 Client disconnected:', socket.id);
