@@ -7,11 +7,11 @@ dns.setServers(['8.8.8.8']);
 const connectMongoDB = async () => {
   try {
     let uri = process.env.MONGODB_URI ? process.env.MONGODB_URI.trim() : '';
-    // Remove any problematic appName query param if it exists
-    if (uri.includes('appName=')) {
-      uri = uri.split('appName=')[0].replace(/[&?]$/, '');
+    // Strip everything after '?' to ensure no malformed query params like 'ap' cause errors
+    if (uri.includes('?')) {
+      uri = uri.split('?')[0];
     }
-    console.log('🌐 Attempting to connect to MongoDB...');
+    console.log('🌐 Attempting to connect to MongoDB with a clean URI...');
     const conn = await mongoose.connect(uri, {
       family: 4,
       serverSelectionTimeoutMS: 30000,
