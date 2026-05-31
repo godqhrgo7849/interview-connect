@@ -6,7 +6,8 @@ dns.setServers(['8.8.8.8']);
 
 const connectMongoDB = async () => {
   try {
-    const conn = await mongoose.connect(process.env.MONGODB_URI, {
+    const uri = process.env.MONGODB_URI ? process.env.MONGODB_URI.trim() : '';
+    const conn = await mongoose.connect(uri, {
       family: 4,
       serverSelectionTimeoutMS: 30000,
     });
