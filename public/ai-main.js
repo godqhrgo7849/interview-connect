@@ -4,6 +4,7 @@ let currentQuestionTitles = JSON.parse(sessionStorage.getItem('currentQuestionTi
 let chatHistory = [];
 let currentInterviewId;
 let isFinished = false;
+let questionCount = 0; // 질문 횟수 추적 추가
 
 // Voice Variables
 let recognition;
@@ -18,11 +19,20 @@ window.onload = async () => {
     }
 
     document.getElementById('job-title-display').innerText = `지원 직무: ${jobPosition}`;
+    updateProgress();
     
     // 첫 메시지 시작
     setTimeout(startInterview, 500); // 약간의 지연 후 시작하여 안정성 확보
     initSTT();
 };
+
+function updateProgress() {
+    const totalQuestions = 5;
+    const progressEl = document.getElementById('interview-progress');
+    if (progressEl) {
+        progressEl.innerText = `진행 현황: ${questionCount} / ${totalQuestions} 질문 완료`;
+    }
+}
 
 async function startInterview() {
     try {
@@ -47,6 +57,10 @@ async function startInterview() {
             
             chatHistory.push({ role: "user", parts: [{ text: "면접을 시작하고 싶습니다." }] });
             chatHistory.push({ role: "model", parts: [{ text: result.data }] });
+            
+            // 질문 횟수 증가 및 UI 업데이트
+            questionCount++;
+            updateProgress();
         } else {
             appendMessage('System', `AI 연결 오류: ${result.message || '알 수 없는 오류'}. 잠시 후 다시 시도해 주세요.`);
         }
@@ -105,6 +119,12 @@ async function sendMessage() {
             
             chatHistory.push({ role: "user", parts: [{ text: message }] });
             chatHistory.push({ role: "model", parts: [{ text: result.data }] });
+
+            // 질문 횟수 증가 및 UI 업데이트
+            if (!result.isFinished) {
+                questionCount++;
+                updateProgress();
+            }
 
             if (result.isFinished) {
                 isFinished = true;
