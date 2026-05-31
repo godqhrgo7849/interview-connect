@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Interview | 실시간 모의 면접</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body style="background-color: #f1f5f9;">
+    <div class="interview-wrapper container fade-in" style="max-width: 900px;">
+        <header style="margin-bottom: 32px; text-align: left; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <span class="badge badge-ai" style="margin-bottom: 8px; display: inline-block;">AI Interview Mode</span>
+                <h1 id="job-title-display" style="font-size: 2rem; color: var(--primary);"></h1>
+            </div>
+            <button onclick="location.href='/'" class="btn btn-outline" style="color: var(--error); border-color: var(--error);">
+                <i class="fas fa-times"></i> 종료하기
+            </button>
+        </header>
+
+        <main class="card" style="padding: 0; overflow: hidden; display: grid; grid-template-rows: 1fr auto;">
+            <!-- Chat Area -->
+            <div id="chat-messages" style="height: 550px; overflow-y: auto; padding: 40px; background: white; display: flex; flex-direction: column; gap: 20px;">
+                <div style="text-align: center; color: var(--text-light); margin-top: 150px;">
+                    <i class="fas fa-circle-notch fa-spin" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 16px;"></i>
+                    <p>AI 면접관이 입장 준비 중입니다...</p>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div style="padding: 32px; background: #f8fafc; border-top: 1px solid var(--border);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <div style="display: flex; gap: 8px;">
+                        <button id="stt-btn" onclick="toggleSTT()" class="btn btn-outline" style="background: white; color: var(--error);">
+                            <i class="fas fa-microphone"></i> 음성 입력
+                        </button>
+                        <button id="tts-toggle" onclick="toggleTTS()" class="btn btn-outline" style="background: white;">
+                            <i class="fas fa-volume-up"></i> AI 음성: ON
+                        </button>
+                    </div>
+                    <span id="typing-indicator" style="font-size: 0.85rem; color: var(--text-light); display: none;">
+                        <i class="fas fa-ellipsis-h fa-beat"></i> AI가 생각 중...
+                    </span>
+                </div>
+                
+                <div style="display: flex; gap: 12px;">
+                    <input type="text" id="chat-input" placeholder="이곳에 답변을 입력하고 Enter를 누르세요..." style="flex: 1; padding: 16px 24px; border-radius: var(--radius-md);">
+                    <button id="send-btn" onclick="sendMessage()" class="btn btn-primary" style="padding: 0 40px; border-radius: var(--radius-md);">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Sidebar / Visual element -->
+        <div style="margin-top: 24px; display: flex; gap: 16px; justify-content: center;">
+            <div class="card" style="padding: 12px 24px; border-radius: 40px; font-size: 0.85rem; color: var(--text-muted);">
+                <i class="fas fa-info-circle"></i> 답변 후 전송 버튼을 누르면 AI가 다음 질문을 진행합니다.
+            </div>
+        </div>
+    </div>
+
+    <script src="ai-main.js"></script>
+    <style>
+        /* Override message styles for specific bubble look */
+        .message-bubble {
+            max-width: 80%;
+            display: flex;
+            flex-direction: column;
+            animation: bubblePop 0.3s ease-out;
+        }
+        
+        @keyframes bubblePop {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .ai-bubble {
+            align-self: flex-start;
+        }
+
+        .user-bubble {
+            align-self: flex-end;
+        }
+
+        .bubble-inner {
+            padding: 16px 24px;
+            border-radius: 20px;
+            font-size: 1rem;
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .ai-bubble .bubble-inner {
+            background: #f1f5f9;
+            color: var(--text-main);
+            border-bottom-left-radius: 4px;
+        }
+
+        .user-bubble .bubble-inner {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bubble-meta {
+            font-size: 0.75rem;
+            margin-top: 4px;
+            color: var(--text-light);
+        }
+
+        .user-bubble .bubble-meta {
+            text-align: right;
+        }
+
+        .score-pill {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+            font-weight: 600;
+        }
+    </style>
+</body>
+</html>

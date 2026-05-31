@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live P2P Interview | 1:1 대면 면접</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body style="background-color: #0f172a; color: white;">
+    <div class="container" style="max-width: 1400px; padding: 24px;">
+        <header style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <span class="badge badge-p2p" style="margin-bottom: 8px; display: inline-block;">Live P2P Mode</span>
+                <h1 id="room-title" style="color: white; font-size: 1.5rem; margin-bottom: 4px;">방 연결 중...</h1>
+                <div id="user-count-display" style="font-size: 0.8rem; color: #94a3b8;"><i class="fas fa-users"></i> 현재 접속자: -명</div>
+            </div>
+            <button onclick="location.href='/'" class="btn btn-outline" style="color: #ff4d4d; border-color: #ff4d4d;">
+                <i class="fas fa-sign-out-alt"></i> 면접 종료
+            </button>
+        </header>
+
+        <main style="display: grid; grid-template-columns: 1fr 400px; gap: 24px; height: calc(100vh - 160px);">
+            <!-- Left: Video Area -->
+            <div style="display: flex; flex-direction: column; gap: 24px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1;">
+                    <div class="video-window" style="border: 2px solid #334155;">
+                        <video id="local-video" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: cover;"></video>
+                        <div style="position: absolute; bottom: 16px; left: 16px; background: rgba(0,0,0,0.6); padding: 4px 12px; border-radius: 4px; font-size: 0.85rem;">나 (나)</div>
+                    </div>
+                    <div class="video-window" style="border: 2px solid #334155;">
+                        <video id="remote-video" autoplay playsinline style="width: 100%; height: 100%; object-fit: cover;"></video>
+                        <div style="position: absolute; bottom: 16px; left: 16px; background: rgba(0,0,0,0.6); padding: 4px 12px; border-radius: 4px; font-size: 0.85rem;">상대방</div>
+                        <div id="remote-placeholder" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #1e293b; color: #64748b;">
+                            <i class="fas fa-user-slash" style="font-size: 3rem; margin-bottom: 16px;"></i>
+                            <p>상대방 대기 중...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div style="display: flex; justify-content: center; gap: 16px; padding: 20px; background: #1e293b; border-radius: var(--radius-md);">
+                    <button id="toggle-cam" onclick="toggleCamera()" class="btn btn-outline" style="background: #334155; color: white; border: none; width: 60px; height: 60px; border-radius: 50%;">
+                        <i class="fas fa-video"></i>
+                    </button>
+                    <button id="toggle-mic" onclick="toggleMic()" class="btn btn-outline" style="background: #334155; color: white; border: none; width: 60px; height: 60px; border-radius: 50%;">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button onclick="shareRoom()" class="btn btn-primary" style="border-radius: 30px; padding-left: 24px; padding-right: 24px;">
+                        <i class="fas fa-share-alt"></i> 방 번호 복사
+                    </button>
+                </div>
+
+                <!-- Random Question Generator -->
+                <div class="card" style="background: #1e293b; border: 1px solid #334155; padding: 24px; color: white;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <h4 style="color: white; margin: 0; font-size: 1rem;"><i class="fas fa-question-circle" style="color: var(--accent);"></i> 실시간 면접 질문 추천</h4>
+                        <button onclick="fetchRandomQuestion()" class="btn btn-primary" style="padding: 6px 16px; font-size: 0.85rem; background: var(--accent);">
+                            <i class="fas fa-random"></i> 새로운 질문
+                        </button>
+                    </div>
+                    <div id="p2p-question-display" style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 8px; font-size: 1.1rem; text-align: center; border: 1px dashed #475569;">
+                        '새로운 질문' 버튼을 눌러 면접 질문을 생성하세요.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Chat Area -->
+            <div class="card" style="padding: 0; display: flex; flex-direction: column; background: #f8fafc; color: var(--text-main);">
+                <div style="padding: 20px; border-bottom: 1px solid var(--border); font-weight: 700; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-comments" style="color: var(--primary);"></i> 실시간 메시지
+                </div>
+                <div id="chat-messages" style="flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px;">
+                    <div style="text-align: center; color: var(--text-light); font-size: 0.85rem; margin-top: 20px;">
+                        채팅을 시작해보세요.
+                    </div>
+                </div>
+                <!-- 입력 중 알림 (강의 내용) -->
+                <div id="typing-indicator" style="padding: 4px 20px; font-size: 0.75rem; color: var(--text-muted); display: none; background: white; font-style: italic;">
+                    상대방이 입력 중입니다...
+                </div>
+                <div style="padding: 20px; border-top: 1px solid var(--border); background: white;">
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="chat-input" placeholder="메시지 입력..." style="flex: 1; padding: 12px 16px; border-radius: 8px;">
+                        <button onclick="sendMessage()" class="btn btn-primary" style="padding: 0 20px; border-radius: 8px;">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="p2p-main.js"></script>
+    <script>
+        function shareRoom() {
+            const roomId = sessionStorage.getItem('currentRoomId');
+            navigator.clipboard.writeText(roomId).then(() => {
+                alert('방 번호가 클립보드에 복사되었습니다: ' + roomId);
+            });
+        }
+    </script>
+</body>
+</html>

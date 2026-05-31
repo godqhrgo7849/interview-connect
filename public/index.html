@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Connect | 스마트한 면접 파트너</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="nav-header">
+        <a href="/" class="logo">
+            <i class="fas fa-handshake"></i> Interview Connect
+        </a>
+        <div id="nav-user-info" style="display: none;">
+            <button onclick="logout()" class="btn btn-outline" style="padding: 8px 16px; font-size: 0.85rem;">
+                <i class="fas fa-sign-out-alt"></i> 로그아웃
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Auth Section -->
+        <section id="auth-section" class="fade-in">
+            <div class="card">
+                <div class="auth-header">
+                    <h2>환영합니다</h2>
+                    <p>커리어의 시작, 스마트한 면접 연습부터</p>
+                </div>
+
+                <div class="tabs">
+                    <button onclick="showTab('login')" id="login-tab-btn" class="active">로그인</button>
+                    <button onclick="showTab('signup')" id="signup-tab-btn">회원가입</button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" class="active">
+                    <div style="margin-bottom: 12px;">
+                        <input type="email" id="login-email" placeholder="이메일 주소" required>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <input type="password" id="login-password" placeholder="비밀번호" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">로그인</button>
+                </form>
+
+                <!-- Signup Form -->
+                <form id="signup-form" style="display: none;">
+                    <div style="margin-bottom: 12px;">
+                        <input type="text" id="signup-name" placeholder="이름" required>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <input type="text" id="signup-job" placeholder="희망 직무 (예: 회계, 마케팅, 건축가)" required>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <input type="email" id="signup-email" placeholder="이메일 주소 (gmail, naver 등)" required>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <input type="password" id="signup-password" placeholder="비밀번호 (8~15자)" minlength="8" maxlength="15" required>
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <input type="password" id="signup-confirm-password" placeholder="비밀번호 확인" minlength="8" maxlength="15" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">가입하기</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Section -->
+        <section id="main-section" style="display: none;" class="fade-in">
+            <!-- Sidebar -->
+            <aside class="sidebar-content">
+                <div class="profile-section card">
+                    <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <h3><span id="user-name"></span>님</h3>
+                    <p id="user-email"></p>
+                    
+                    <div class="stats-container">
+                        <div class="stat-box">
+                            <label>총 면접</label>
+                            <span id="stat-total">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <label>평균 점수</label>
+                            <span id="stat-rating">0.0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding: 24px;">
+                    <h4 style="margin-bottom: 16px; font-size: 1rem;"><i class="fas fa-history" style="color: var(--primary);"></i> 최근 면접 내역</h4>
+                    <div id="interview-list" class="list-group" style="max-height: 400px; overflow-y: auto; padding-right: 4px;">
+                        <!-- History items -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <div class="welcome-header">
+                    <h2>안녕하세요! 면접 준비를 시작해볼까요?</h2>
+                    <p>원하는 면접 모드를 선택하여 실전 감각을 키워보세요.</p>
+                </div>
+
+                <div class="interview-options">
+                    <div class="option-card card ai-mode">
+                        <h3><i class="fas fa-robot" style="color: var(--primary);"></i> AI 모의 면접</h3>
+                        <p style="color: var(--text-muted); font-size: 0.95rem;">Gemini AI가 실시간으로 질문하고 답변을 분석하여 상세 리포트를 제공합니다.</p>
+                        <input type="text" id="job-position" placeholder="지원 직무 (예: 프론트엔드 개발자)">
+                        <button id="start-ai-btn" onclick="startAIInterview()" class="btn btn-primary" disabled>
+                            AI 면접 시작하기 <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="option-card card p2p-mode">
+                        <h3><i class="fas fa-users" style="color: var(--success);"></i> 1:1 대면 면접 (매칭)</h3>
+                        <p style="color: var(--text-muted); font-size: 0.95rem;">동일한 직군을 준비하는 파트너와 매칭되어 서로 면접관/지원자가 되어보세요.</p>
+                        <input type="text" id="p2p-job-position" placeholder="연습하고 싶은 직무 (예: 백엔드 개발자)">
+                        <div id="matching-status" style="display: none; font-size: 0.85rem; color: var(--primary); font-weight: 600; margin-top: 8px;">
+                            <i class="fas fa-spinner fa-spin"></i> 비슷한 파트너를 찾는 중입니다...
+                        </div>
+                        <button id="p2p-match-btn" onclick="toggleP2PMatching()" class="btn btn-primary" style="background-color: var(--success);">
+                            파트너 매칭 시작 <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                        <h4 style="margin-bottom: 0;"><i class="fas fa-lightbulb" style="color: var(--accent);"></i> 랜덤 연습 질문</h4>
+                        <button onclick="getQuestions()" class="btn btn-outline" style="padding: 6px 16px; font-size: 0.85rem;">
+                            <i class="fas fa-sync-alt"></i> 갱신
+                        </button>
+                    </div>
+                    <div id="question-list" class="list-group">
+                        <p style="text-align: center; color: var(--text-light); padding: 40px;">질문을 가져오는 중...</p>
+                    </div>
+                </div>
+
+                <!-- History Detail Section -->
+                <div id="chat-section" class="card fade-in" style="display: none; margin-top: 32px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 16px;">
+                        <h4 id="chat-title" style="margin-bottom: 0;">💬 상세 면접 분석</h4>
+                        <button onclick="document.getElementById('chat-section').style.display='none'" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.8rem;">닫기</button>
+                    </div>
+                    <div id="chat-messages" class="chat-panel" style="max-height: 600px; overflow-y: auto;">
+                        <!-- Messages & Report -->
+                    </div>
+                </div>
+            </main>
+        </section>
+
+        <div id="message" class="message"></div>
+    </div>
+    
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
