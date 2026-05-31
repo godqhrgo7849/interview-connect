@@ -129,10 +129,14 @@ exports.chatWithAI = async (req, res) => {
       report: jsonResponse.report
     });
   } catch (error) {
-    console.error('❌ AI Chat Error Details:', error);
+    console.error('❌ AI Chat Error Full Details:', error);
+    // 상세 에러 메시지 추출
+    let errorMsg = 'AI 서비스 연결 실패';
+    if (error.message) errorMsg += `: ${error.message}`;
+    
     res.status(500).json({ 
       success: false, 
-      message: error.message.includes('API_KEY_INVALID') ? 'API 키가 유효하지 않습니다.' : 'AI 서비스 연결 실패' 
+      message: errorMsg
     });
   }
 };
