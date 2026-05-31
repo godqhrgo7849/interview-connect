@@ -63,17 +63,37 @@ exports.chatWithAI = async (req, res) => {
     
     console.log('📡 AI Raw Response received');
     
-    // JSON 추출
-    const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-    if (jsonMatch) responseText = jsonMatch[0];
-
+    // JSON 추출 (더 강력한 정규식 및 정제 로직)
     let jsonResponse;
     try {
-      jsonResponse = JSON.parse(responseText);
+      // 1. JSON 형태의 문자열만 추출 ({...})
+      const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        let cleanedJson = jsonMatch[0];
+        // 2. 혹시 모를 중복 괄호(}})나 뒤의 찌꺼기 제거
+        let braceCount = 0;
+        let lastBraceIndex = -1;
+        for (let i = 0; i < cleanedJson.length; i++) {
+          if (cleanedJson[i] === '{') braceCount++;
+          if (cleanedJson[i] === '}') {
+            braceCount--;
+            if (braceCount === 0) {
+              lastBraceIndex = i;
+              break;
+            }
+          }
+        }
+        if (lastBraceIndex !== -1) {
+          cleanedJson = cleanedJson.substring(0, lastBraceIndex + 1);
+        }
+        jsonResponse = JSON.parse(cleanedJson);
+      } else {
+        throw new Error('JSON format not found');
+      }
     } catch (parseError) {
       console.error('❌ AI JSON Parse Error:', parseError.message, 'Raw Text:', responseText);
       jsonResponse = {
-        aiResponse: responseText,
+        aiResponse: responseText.replace(/\{[\s\S]*\}/, '').trim() || 'AI 응답 형식이 올바르지 않습니다.',
         score: 0,
         sentiment: "Neutral",
         isFinished: false
