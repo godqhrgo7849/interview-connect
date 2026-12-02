@@ -1,4 +1,4 @@
-# 🤝 Interview Connect
+# Interview Connect
 
 스마트한 AI 모의 면접 및 P2P 실시간 면접 연습 플랫폼입니다. 사용자의 희망 직무에 맞춘 개인화된 경험과 최첨단 AI 분석 기술을 결합하여 취업 준비의 새로운 패러다임을 제시합니다.
 
@@ -32,7 +32,7 @@
 
 ---
 
-## 🚀 Deployment & Security (Lecture Requirements)
+## Deployment & Security (Lecture Requirements)
 
 본 프로젝트는 강의에서 배운 최신 DevOps 실무를 충실히 반영하고 있습니다.
 
